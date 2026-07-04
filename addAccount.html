@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Account</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">🏦 ePassbook</div>
+
+        <ul>
+            <li><a href="addAccount.html">Add Account</a></li>
+            <li><a href="addTransaction.html">Transaction</a></li>
+            <li><a href="showBalance.html">Statements</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <h2>🏦 Add New Account</h2>
+
+        <input
+            type="text"
+            id="holderName"
+            placeholder="Enter Account Holder Name"
+        >
+
+        <input
+            type="text"
+            id="accountNumber"
+            placeholder="Enter Account Number"
+        >
+
+        <button id="btn">Add Account</button>
+
+        <p id="message"></p>
+    </div>
+
+    <!-- <p id="message"></p> -->
+
+
+
+    <script src="functionsBank.js" type="module"></script>
+    <script type="module">
+        import{get, setMessage,empty, lower, checkAccNo, stringify,setValue, getValue, set, parse,checkName} from './functionsBank.js';
+
+        document.querySelector('#btn').onclick = function(){
+            let name = lower(get('#holderName'));
+            let accNo = get('#accountNumber');
+            if(empty([name, accNo])){
+                setMessage("#message", '⚠ Values Required!!');
+            }
+
+            else if(!checkName(name)){
+                setMessage('#message', "⚠ Invalid Name!!");
+                set('#holderName', '');
+                set('#accountNumber', '');
+                
+            }
+
+            else if(!checkAccNo(accNo)){
+                setMessage('#message', "⚠ Invalid Account Number!!");
+                set('#holderName', '');
+                set('#accountNumber', '');
+
+            }
+            else{
+
+                let holderDetail = getValue('holderData');
+                console.log(holderDetail);
+
+                let infoObj = {
+                    "name" : name,
+                    "accNo" : accNo,
+                }
+
+                if(holderDetail === null){
+                    let arr = [];
+
+                    arr.push(infoObj);
+                    let result = stringify(arr);
+                    setValue('holderData', result);
+                    setMessage('#message', "Account Addedd!!");
+                    set('#holderName', '');
+                    set('#accountNumber', '');
+                }
+                else{
+
+                    let result = parse(holderDetail);
+                    
+                    let acc = result.find(item =>item.accNo == infoObj.accNo);
+                        if(acc){
+                            setMessage('#message', "Account is Already Exist!!");
+                            set('#holderName', '');
+                            set('#accountNumber', '');
+                        }else{
+                            result.push(infoObj);
+                            let res = stringify(result);
+                            console.log(res);
+                            setValue('holderData', res);
+                            setMessage('#message', 'Account Updated!!');
+                            set('#holderName', '');
+                            set('#accountNumber', '');
+                        }
+                       
+                }
+            }
+        }
+    </script>
+
+
+
+</body>
+</html>

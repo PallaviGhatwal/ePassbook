@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<link rel="stylesheet" href="style.css">
+<body>
+    
+    <nav class="navbar">
+    <div class="logo">🏦 ePassbook</div>
+
+    <ul>
+        <li><a href="addAccount.html">Add Account</a></li>
+        <li><a href="addTransaction.html">Transaction</a></li>
+        <li><a href="showBalance.html">Statements</a></li>
+    </ul>
+</nav>
+
+
+   <div class="container transaction-container">
+
+    <h2><span style="font-size:34px;">💳</span> Transaction Entry</h2>
+
+    <label for="user" >Account Holder</label>
+    <select id="user" required>
+        <option value="">Select Account Holder</option>
+    </select>
+
+     <label for="amount">Amount</label>
+    <input
+        type="number"
+        id="amount"
+        placeholder="Enter Transaction Amount" required
+    >
+
+    <div class="account-type">
+        <label>Transaction Type</label>
+
+        <div class="radio-group">
+            <input type="radio" id="credit" name="transactionType" value="credit" required>
+            <label for="credit">Credit</label>
+
+            <input type="radio" id="debit" name="transactionType" value="debit" required>
+            <label for="debit">Debit</label>
+        </div>
+    </div>
+
+
+    <label for="date">Transaction Date</label>
+    <input type="date" id="date" required>
+
+    <label for="reason">Particular</label>
+    <input type="text" id="reason" readonly placeholder="Transaction reason will appear here">
+
+    <button id="btn">Save Transaction</button>
+
+    <p id="message"></p>
+
+</div>
+
+
+
+<script src="functionsBank.js" type="module"></script>
+<script type="module">
+    import{fetchDataOption, getValue, create, get, set, parse, stringify, empty, setMessage, setValue} from './functionsBank.js'
+
+    fetchDataOption(getValue('holderData'), "#user");
+
+    credit.onchange = function(){
+        if (date.value != "") {
+            reason.value = "Salary  " + `(${date.value})`;
+        }
+    }
+
+    debit.onchange = function(){
+        if (date.value != "") {
+            reason.value = "Expenses  " + `(${date.value})`;
+        }   
+    }
+
+    date.onchange = function(){
+        if(credit.checked){
+            reason.value = 'Salary  ' + `(${date.value})`;
+        }else if(debit.checked){
+            reason.value = 'Expenses  ' + `(${date.value})`;
+        }
+
+    }
+
+    document.querySelector('#btn').onclick = function(){
+        let userName = get('#user');
+        let amount = get('#amount');
+        let date = get('#date');
+        let particular = get('#reason');
+
+        let credit = document.querySelector('#credit');
+        let debit = document.querySelector('#debit');
+        let transactionType = "";
+
+        if (credit.checked) {
+            transactionType = "Credit";
+        } else if (debit.checked) {
+            transactionType = "Debit";
+        }
+
+        if(empty([userName, amount,date, particular]) || transactionType === ""){
+            setMessage("#message", '⚠ All Values Required!!');
+        }else{
+            let transactionDetails = getValue('transDetails');
+            console.log(transactionDetails);
+
+            //calculate balance
+
+            let initialBalance = 0;
+            let currentBalance = 0;
+
+
+            if(transactionDetails != null){
+                let result = parse(transactionDetails);
+                
+                for(let i = 0; i < result.length; i++){
+                    if(result[i].user == userName){
+                        initialBalance = result[i].currentBalance;
+                    }
+                }
+            }
+
+            // Calculate current balance
+            if(transactionType == "Credit"){
+                currentBalance = Number(initialBalance) + Number(amount);
+            }else{
+                currentBalance = Number(initialBalance) - Number(amount);
+            }
+
+            let transObj = {
+                "user" : userName,
+                "amount" : amount,
+                "date": date,
+                // "credit" : credit,
+                "transactionType": transactionType,
+                "particular" : particular,
+                "initialBalance" : initialBalance,
+                "currentBalance" : currentBalance
+
+            }
+
+            if(transactionDetails === null){
+                let arr =[];
+
+                arr.push(transObj);
+                let result = stringify(arr);
+                setValue('transDetails', result);
+                setMessage('#message', "Transaction Addedd!!");
+                set('#user', '');
+                set('#amount', '');
+                set('#date', '');
+                set('#reason', '');
+                credit.checked = false;
+                debit.checked = false;
+
+            }else{
+                let result = parse(transactionDetails);
+                result.push(transObj);
+                let res = stringify(result);
+                console.log(res);
+                setValue('transDetails', res);
+                setMessage('#message', "Transaction Updated!!");
+                set('#user', '');
+                set('#amount', '');
+                set('#date', '');
+                set('#reason', '');
+                credit.checked = false;
+                debit.checked = false;
+            }
+        }
+    }
+
+
+
+    
+
+
+</script>
+</body>
+</html>

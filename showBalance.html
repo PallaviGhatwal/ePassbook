@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<link rel="stylesheet" href="style.css">
+<body>
+    <nav class="navbar">
+    <div class="logo">🏦 ePassbook</div>
+
+    <ul>
+        <li><a href="addAccount.html">Add Account</a></li>
+        <li><a href="addTransaction.html">Transaction</a></li>
+        <li><a href="showBalance.html">Statements</a></li>
+    </ul>
+</nav>
+
+<div class="details-container">
+
+    <h2><span style="font-size:34px;">💰</span> Account Statement</h2>
+
+    <div class="search-section">
+
+       <div class="filter-box">
+
+        <div class="field">
+            <!-- <label for="user">Account Holder</label> -->
+            <select id="user">
+                 <option value="">Select Account Holder</option>
+            </select>
+        </div>
+
+        <button id="viewBtn">View</button>
+    </div>
+
+</div>
+
+    <div class="table-box">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Amount (₹)</th>
+                    <th>Initial Balance (₹)</th>
+                    <th>Current Balance (₹)</th>
+                </tr>
+            </thead>
+
+            <tbody id="tbody">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<script type="module" src="functionsBank.js"></script>
+
+<script type="module">
+
+    import{fetchDataAccount, getValue,parse} from './functionsBank.js'
+
+    fetchDataAccount(getValue('holderData'), '#user');
+
+    
+
+    document.getElementById("viewBtn").onclick = function(){
+        let user = document.getElementById("user").value;
+        let data = getValue("transDetails");
+
+        console.log("user:",user);
+
+          // Convert to last 4 digits
+        let start = user.indexOf("(");
+        let end = user.indexOf(")");
+        let name = user.substring(0, start).trim();
+        let accNo = user.substring(start + 1, end);
+        user = name + " (" + accNo.slice(-4) + ")";
+
+
+        if(data == null){
+            return;
+        }
+
+
+        let result = parse(data);
+        console.log("result:",result);
+        let tbody = document.getElementById("tbody");
+
+        let found = false;
+        tbody.innerHTML = "";
+        for(let i = 0; i < result.length; i++){
+
+            if(result[i].user == user){
+                found = true;
+
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${result[i].date}</td>
+                        <td>${result[i].transactionType}</td>
+                        <td>${result[i].amount}</td>
+                        <td>${result[i].initialBalance}</td>
+                        <td>${result[i].currentBalance}</td>
+                    </tr>
+                `;
+            }
+
+        }
+       if (!found) {
+            tbody.innerHTML = `
+            <tr>
+                <td colspan="5" style="text-align:center; padding:20px;">
+                    No Transactions Found!
+                </td>
+            </tr>
+            `; 
+       }
+    }
+
+    
+</script>
+</body>
+</html>
